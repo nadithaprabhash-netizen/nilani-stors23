@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEW NILANI STORES - Shop Management</title>
+    <meta name="description" content="Simple and powerful web-based shop management application for NEW NILANI STORES.">
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="index.css">
+</head>
+<body class="dark-theme">
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-overlay active">
+        <div class="login-card card">
+            <div class="logo-icon"><i data-lucide="cloud"></i></div>
+            <h2 id="auth-title">Sign In</h2>
+            <p class="text-muted" id="auth-subtitle">Login to sync your store data to the cloud.</p>
+            <div class="form-group" style="text-align: left; width: 100%;">
+                <label>Email Address</label>
+                <input type="email" id="auth-email" placeholder="shop@example.com" required autocomplete="email">
+            </div>
+            <div class="form-group" style="text-align: left; width: 100%;">
+                <label>Password</label>
+                <input type="password" id="auth-password" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+            <button id="btn-auth-submit" class="btn btn-primary btn-block btn-large">Sign In</button>
+            <p id="auth-error" class="text-danger" style="display: none; margin-top: 10px; text-align: center; font-size: 0.9rem;"></p>
+            <p style="margin-top: 20px; font-size: 0.9rem; color: var(--text-muted);">
+                <span id="auth-switch-text">Don't have an account?</span> 
+                <a href="#" id="auth-switch-mode" style="color: var(--primary); text-decoration: none;">Sign Up</a>
+            </p>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon"><i data-lucide="store"></i></div>
+                <h1 class="logo-text">NILANI <span class="highlight">STORES</span></h1>
+            </div>
+            
+            <ul class="nav-links">
+                <li><a href="#" data-target="dashboard-view" class="nav-item active"><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></a></li>
+                <li><a href="#" data-target="pos-view" class="nav-item"><i data-lucide="shopping-cart"></i> <span>Point of Sale</span></a></li>
+                <li><a href="#" data-target="inventory-view" class="nav-item"><i data-lucide="package"></i> <span>Inventory</span></a></li>
+                <li><a href="#" data-target="credit-view" class="nav-item"><i data-lucide="credit-card"></i> <span>Credit Book</span></a></li>
+                <li><a href="#" data-target="purchases-view" class="nav-item"><i data-lucide="truck"></i> <span>Purchases</span></a></li>
+                <li><a href="#" data-target="cbsl-view" class="nav-item"><i data-lucide="line-chart"></i> <span>Price Report</span></a></li>
+            </ul>
+
+            <div class="sidebar-footer" style="display: flex; flex-direction: column; gap: 10px;">
+                <button id="btn-export-data" class="btn btn-secondary btn-sm" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 5px;" title="Download all your data to a file">
+                    <i data-lucide="download" style="width: 16px; height: 16px;"></i> Backup Data
+                </button>
+                <label for="file-import-data" class="btn btn-secondary btn-sm" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0; cursor: pointer;" title="Upload a backup file to restore your data">
+                    <i data-lucide="upload" style="width: 16px; height: 16px;"></i> Restore Data
+                </label>
+                <input type="file" id="file-import-data" accept=".json" style="display: none;">
+                <p style="margin-top: 10px; text-align: center;">Version 1.0.0</p>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header (Mobile toggle & title) -->
+            <header class="top-header hidden-print">
+                <button id="menu-toggle" class="icon-btn"><i data-lucide="menu"></i></button>
+                <h2 id="page-title">Dashboard</h2>
+                <div class="header-actions">
+                    <div id="sync-status" class="sync-indicator offline" title="Cloud Sync Status">
+                        <i data-lucide="cloud-off" style="width: 16px; height: 16px;"></i>
+                        <span>Offline</span>
+                    </div>
+                    <button id="btn-theme-settings" class="icon-btn" title="Customize View Theme"><i data-lucide="palette"></i></button>
+                    <button id="btn-sign-out" class="icon-btn" title="Sign Out" style="margin-right: 10px; display: inline-flex;"><i data-lucide="log-out"></i></button>
+                    <span id="current-time"></span>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                
+                <!-- Dashboard View -->
+                <section id="dashboard-view" class="view active-view">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon emerald"><i data-lucide="trending-up"></i></div>
+                            <div class="stat-details">
+                                <h3>Today's Sales</h3>
+                                <p id="dash-sales-today">Rs 0.00</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon blue"><i data-lucide="package"></i></div>
+                            <div class="stat-details">
+                                <h3>Total Items</h3>
+                                <p id="dash-total-items">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon orange"><i data-lucide="alert-triangle"></i></div>
+                            <div class="stat-details">
+                                <h3>Low Stock Items</h3>
+                                <p id="dash-low-stock">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon rose"><i data-lucide="users"></i></div>
+                            <div class="stat-details">
+                                <h3>Active Credit</h3>
+                                <p id="dash-total-credit">Rs 0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-widgets">
+                        <div class="widget card">
+                            <div class="widget-header">
+                                <h3>Recent Transactions</h3>
+                            </div>
+                            <div class="widget-body">
+                                <ul id="recent-transactions-list" class="transaction-list">
+                                    <!-- Populated by JS -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Inventory View -->
+                <section id="inventory-view" class="view">
+                    <div class="card full-height">
+                        <div class="card-header">
+                            <div class="search-bar">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="inventory-search" placeholder="Search items...">
+                            </div>
+                            <button class="btn btn-primary" id="btn-add-item"><i data-lucide="plus"></i> Add Item</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Barcode</th>
+                                        <th>Category</th>
+                                        <th>Buy Price</th>
+                                        <th>Sell Price</th>
+                                        <th>Profit</th>
+                                        <th>Stock Qty</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventory-table-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- POS / Cart View -->
+                <section id="pos-view" class="view">
+                    <div class="pos-layout">
+                        <!-- Product Selection -->
+                        <div class="pos-products card">
+                            <div class="search-bar">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="pos-search" placeholder="Search by name or barcode (F2)..." autocomplete="off">
+                            </div>
+                            <div id="pos-category-tabs" class="category-tabs">
+                                <!-- Tabs populated by JS -->
+                            </div>
+                            <div class="product-grid" id="pos-product-grid">
+                                <!-- Products populated by JS -->
+                            </div>
+                        </div>
+                        
+                        <!-- Cart -->
+                        <div class="pos-cart card">
+                            <div class="cart-header">
+                                <h3>Current Cart</h3>
+                                <button class="icon-btn text-rose" id="btn-clear-cart" title="Clear Cart"><i data-lucide="trash-2"></i></button>
+                            </div>
+                            <div class="cart-items" id="cart-items-container">
+                                <!-- Populated by JS -->
+                                <div class="empty-state">Cart is empty</div>
+                            </div>
+                            <div class="cart-summary">
+                                <div class="summary-row">
+                                    <span>Subtotal</span>
+                                    <span id="cart-subtotal">Rs 0.00</span>
+                                </div>
+                                <div class="summary-row total">
+                                    <span>Total</span>
+                                    <span id="cart-total">Rs 0.00</span>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 15px; text-align: left;">
+                                    <label for="pos-customer-phone" style="font-size: 0.85rem;">Customer Phone (Optional SMS Bill)</label>
+                                    <div style="display: flex; gap: 8px;">
+                                        <input type="tel" id="pos-customer-phone" placeholder="e.g. +94771234567" style="flex: 1; padding: 8px; font-size: 0.9rem;" autocomplete="off">
+                                    </div>
+                                    <small id="sms-status" style="display: none; color: var(--primary); margin-top: 5px;"></small>
+                                </div>
+                                <button class="btn btn-primary btn-block btn-large" id="btn-checkout"><i data-lucide="printer"></i> Checkout & Print Bill</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Credit View -->
+                <section id="credit-view" class="view">
+                    <div class="card full-height">
+                        <div class="card-header">
+                            <div class="search-bar">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="credit-search" placeholder="Search customers...">
+                            </div>
+                            <button class="btn btn-primary" id="btn-add-credit"><i data-lucide="plus"></i> Add Credit Record</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer Name</th>
+                                        <th>Date Borrowed</th>
+                                        <th>Days Passed</th>
+                                        <th>Details</th>
+                                        <th>Amount (Rs)</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="credit-table-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Purchases View -->
+                <section id="purchases-view" class="view">
+                    <div class="card full-height">
+                        <div class="card-header">
+                            <div class="search-bar">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="purchase-search" placeholder="Search suppliers...">
+                            </div>
+                            <button class="btn btn-primary" id="btn-add-purchase"><i data-lucide="plus"></i> Add Purchase</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Supplier/Source</th>
+                                        <th>Date</th>
+                                        <th>Details</th>
+                                        <th>Amount (Rs)</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="purchase-table-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CBSL Price Report View -->
+                <section id="cbsl-view" class="view">
+                    <div class="card full-height" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+                        <div class="card-header">
+                            <h3>CBSL Daily Price Report</h3>
+                            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('cbsl-iframe').src += ''" title="Refresh">
+                                <i data-lucide="refresh-cw" style="width: 16px; height: 16px;"></i> Refresh
+                            </button>
+                        </div>
+                        <iframe id="cbsl-iframe" src="https://www.cbsl.gov.lk/en/statistics/economic-indicators/price-report" style="width: 100%; flex: 1; border: none; background-color: #fff;" title="CBSL Price Report"></iframe>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals (Hidden by default) -->
+    <!-- Theme Settings Modal -->
+    <div class="modal card" id="theme-modal">
+        <div class="modal-header">
+            <h3>Customize View Theme</h3>
+            <button class="icon-btn close-modal"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="theme-form">
+                <p style="margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted);">Customize the look for: <strong id="theme-view-name">Current View</strong></p>
+                <div class="form-group">
+                    <label for="theme-bg-url">Background Image URL</label>
+                    <input type="text" id="theme-bg-url" placeholder="https://example.com/wallpaper.jpg" autocomplete="off">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="theme-accent">Accent Color</label>
+                        <input type="color" id="theme-accent" style="height: 45px; padding: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label for="theme-blur">Background Blur (px)</label>
+                        <input type="range" id="theme-blur" min="0" max="30" value="10">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="theme-side-bg">Sidebar Background</label>
+                        <input type="color" id="theme-side-bg" style="height: 45px; padding: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label for="theme-side-text">Sidebar Text</label>
+                        <input type="color" id="theme-side-text" style="height: 45px; padding: 5px;">
+                    </div>
+                </div>
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+                    <input type="checkbox" id="theme-apply-all" style="width: auto;">
+                    <label for="theme-apply-all" style="margin-bottom: 0;">Apply to all views</label>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-reset-theme">Reset to Default</button>
+                    <button type="submit" class="btn btn-primary">Apply Theme</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Nilani AI Floating Button & Panel -->
+    <style>
+        #ai-button {
+            position: fixed !important;
+            bottom: 28px !important;
+            right: 28px !important;
+            width: 58px !important;
+            height: 58px !important;
+            border-radius: 50% !important;
+            background: linear-gradient(135deg, #10b981, #059669) !important;
+            color: #fff !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: 0 4px 20px rgba(16,185,129,0.5) !important;
+            cursor: pointer !important;
+            z-index: 9999 !important;
+            border: none !important;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        #ai-button:hover { transform: scale(1.12); box-shadow: 0 6px 28px rgba(16,185,129,0.7) !important; }
+        #ai-button svg { width: 26px; height: 26px; stroke: #fff; }
+        #ai-panel {
+            position: fixed !important;
+            bottom: 0 !important;
+            right: 20px !important;
+            width: 330px !important;
+            height: 430px !important;
+            background: #1e293b !important;
+            border-radius: 16px 16px 0 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            transform: translateY(110%) !important;
+            transition: transform 0.35s cubic-bezier(.4,0,.2,1) !important;
+            z-index: 9998 !important;
+            box-shadow: 0 -4px 30px rgba(0,0,0,0.4) !important;
+            overflow: hidden !important;
+        }
+        #ai-panel.active { transform: translateY(0) !important; }
+        .ai-panel-header { padding: 14px 16px; background: #0f172a; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .ai-panel-header h4 { margin: 0; color: #10b981; font-size: 1rem; }
+        .status-online { font-size: 0.72rem; color: #34d399; }
+        #ai-chat-history { flex: 1; padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #1e293b; }
+        .ai-message { max-width: 85%; padding: 8px 12px; border-radius: 12px; font-size: 0.88rem; line-height: 1.45; word-break: break-word; }
+        .ai-message.user { align-self: flex-end; background: #10b981; color: #fff; border-bottom-right-radius: 3px; }
+        .ai-message.bot  { align-self: flex-start; background: #0f172a; color: #e2e8f0; border-bottom-left-radius: 3px; }
+        .ai-input-area { display: flex; align-items: center; padding: 10px 12px; gap: 8px; background: #0f172a; border-top: 1px solid rgba(255,255,255,0.08); }
+        .ai-input-area input { flex: 1; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 8px 14px; color: #e2e8f0; font-size: 0.88rem; outline: none; }
+        .ai-input-area button { background: #10b981; border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; flex-shrink: 0; }
+        .ai-input-area button:hover { background: #059669; }
+        .ai-icon-small { width: 30px; height: 30px; background: #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .ai-icon-small svg { width: 16px; height: 16px; stroke: #fff; }
+        #close-ai { background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 4px; display: flex; align-items: center; }
+        #close-ai:hover { color: #e2e8f0; }
+    </style>
+
+    <div id="ai-button" title="Ask Nilani AI">
+        <i data-lucide="sparkles"></i>
+    </div>
+
+    <div id="ai-panel">
+        <div class="ai-panel-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div class="ai-icon-small"><i data-lucide="sparkles"></i></div>
+                <div>
+                    <h4>Nilani AI</h4>
+                    <span class="status-online">● Online</span>
+                </div>
+            </div>
+            <button id="close-ai"><i data-lucide="x"></i></button>
+        </div>
+        <div id="ai-chat-history">
+            <div class="ai-message bot">Hello! I'm Nilani AI 👋 Ask me anything about your shop!</div>
+        </div>
+        <div class="ai-input-area">
+            <input type="text" id="ai-input" placeholder="Ask something..." autocomplete="off">
+            <button id="send-ai"><i data-lucide="send"></i></button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-overlay"></div>
+    
+    <!-- Item Modal -->
+    <div class="modal card" id="item-modal">
+        <div class="modal-header">
+            <h3 id="item-modal-title">Add New Item</h3>
+            <button class="icon-btn close-modal"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="item-form">
+                <input type="hidden" id="item-id">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label for="item-name">Item Name</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="item-name" required autocomplete="off" style="flex: 1;">
+                            <button type="button" class="icon-btn" id="btn-mic-item-name" title="Start voice typing" style="background-color: rgba(255,255,255,0.05); border: 1px solid var(--border-color);"><i data-lucide="mic"></i></button>
+                        </div>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="item-barcode">Barcode</label>
+                        <input type="text" id="item-barcode" placeholder="Optional" autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="item-category">Category</label>
+                        <input type="text" id="item-category" placeholder="e.g. Snacks, Drinks" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="item-image">Image URL (Wallpaper)</label>
+                        <input type="text" id="item-image" placeholder="https://example.com/image.jpg" autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="item-buy-price">Buying Price (Rs)</label>
+                        <input type="number" id="item-buy-price" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-sell-price">Selling Price (Rs)</label>
+                        <input type="number" id="item-sell-price" min="0" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="item-qty">Quantity (Stock)</label>
+                    <input type="number" id="item-qty" min="0" step="any" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Credit Modal -->
+    <div class="modal card" id="credit-modal">
+        <div class="modal-header">
+            <h3 id="credit-modal-title">Add Credit Record</h3>
+            <button class="icon-btn close-modal"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="credit-form">
+                <input type="hidden" id="credit-id">
+                <div class="form-group">
+                    <label for="credit-customer">Customer Name</label>
+                    <input type="text" id="credit-customer" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="credit-date">Date Borrowed</label>
+                    <input type="date" id="credit-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="credit-details">Items Borrowed / Details</label>
+                    <textarea id="credit-details" rows="2" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="credit-amount">Amount (Rs)</label>
+                    <input type="number" id="credit-amount" min="0" step="0.01" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Purchase Modal -->
+    <div class="modal card" id="purchase-modal">
+        <div class="modal-header">
+            <h3 id="purchase-modal-title">Add Purchase Record</h3>
+            <button class="icon-btn close-modal"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="purchase-form">
+                <input type="hidden" id="purchase-id">
+                <div class="form-group">
+                    <label for="purchase-supplier">Supplier / Shop Name</label>
+                    <input type="text" id="purchase-supplier" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="purchase-date">Date of Purchase</label>
+                    <input type="date" id="purchase-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="purchase-details">Purchase Details (Items)</label>
+                    <textarea id="purchase-details" rows="2" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="purchase-amount">Total Bill Amount (Rs)</label>
+                    <input type="number" id="purchase-amount" min="0" step="0.01" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quantity Modal (POS Keyboard Flow) -->
+    <div class="modal card" id="qty-modal">
+        <div class="modal-header">
+            <h3 id="qty-modal-title">Enter Quantity</h3>
+            <button class="icon-btn close-modal"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="qty-form">
+                <input type="hidden" id="qty-item-id">
+                <div class="form-group">
+                    <label id="qty-item-name" style="text-align: center; display: block; margin-bottom: 15px; font-weight: bold; font-size: 1.1rem; color: var(--primary);">Item Name</label>
+                    <input type="number" id="qty-input" min="0.001" step="any" value="1" required autocomplete="off" style="text-align: center; font-size: 2rem; padding: 15px;">
+                </div>
+                <div class="modal-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add to Cart</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receipt Format (Hidden normally, only visible on print) -->
+    <div id="print-receipt" class="receipt-container hidden-screen">
+        <div class="receipt-header">
+            <h2>NEW NILANI STORES</h2>
+            <p>Receipt</p>
+            <p id="receipt-date"></p>
+        </div>
+        <table class="receipt-table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody id="receipt-items">
+                <!-- Populated by JS before print -->
+            </tbody>
+        </table>
+        <div class="receipt-total">
+            <p>Total: <span id="receipt-total-amt"></span></p>
+        </div>
+        <div class="receipt-footer">
+            <p>Thank you for shopping with us!</p>
+            <div style="margin-top: 10px; text-align: center;">
+                <svg id="receipt-barcode"></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Barcode Library -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+    <!-- Firebase SDKs (Compat version for offline file:// support) -->
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+</body>
+</html>
